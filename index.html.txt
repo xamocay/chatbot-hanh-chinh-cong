@@ -1,0 +1,840 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Trợ lý ảo Hành chính công - UBND xã Mỏ Cày, tỉnh Quảng Ngãi</title>
+  <style>
+    :root {
+      --primary: #0b57d0;
+      --primary-dark: #0842a0;
+      --primary-light: #e8f0fe;
+      --accent: #146c2e;
+      --bg: #f4f7fb;
+      --surface: #ffffff;
+      --text: #1f2937;
+      --muted: #5f6368;
+      --border: #d9e2ec;
+      --danger: #b3261e;
+      --radius: 14px;
+      --shadow: 0 4px 16px rgba(11, 87, 208, 0.08);
+      --font-scale: 1;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: Arial, "Segoe UI", Roboto, Helvetica, sans-serif;
+      font-size: calc(16px * var(--font-scale));
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    header {
+      background: linear-gradient(135deg, #0842a0 0%, #0b57d0 100%);
+      color: #fff;
+      padding: 16px 20px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.12);
+    }
+
+    .header-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-icon {
+      width: 46px;
+      height: 46px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.18);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      flex-shrink: 0;
+    }
+
+    .brand h1 {
+      font-size: calc(1.18rem * var(--font-scale));
+      font-weight: 700;
+      letter-spacing: 0.2px;
+    }
+
+    .brand p {
+      font-size: calc(0.86rem * var(--font-scale));
+      opacity: 0.92;
+    }
+
+    .font-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-ghost {
+      background: rgba(255, 255, 255, 0.16);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      border-radius: 8px;
+      padding: 6px 12px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-ghost:hover { background: rgba(255, 255, 255, 0.26); }
+
+    .container {
+      max-width: 1120px;
+      width: 100%;
+      margin: 18px auto;
+      padding: 0 16px;
+      flex: 1;
+    }
+
+    .notice-bar {
+      background: #fff8e6;
+      border: 1px solid #f5d07a;
+      color: #6d4c00;
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: calc(0.88rem * var(--font-scale));
+      margin-bottom: 16px;
+    }
+
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .tab-btn {
+      padding: 10px 16px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      border-radius: 10px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: calc(0.92rem * var(--font-scale));
+      transition: all 0.2s;
+    }
+
+    .tab-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .panel { display: none; }
+    .panel.active { display: block; }
+
+    /* Chat Layout */
+    .chat-card {
+      background: var(--surface);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      height: 68vh;
+      min-height: 460px;
+      overflow: hidden;
+    }
+
+    .chat-messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      background: #f9fbfe;
+    }
+
+    .msg {
+      max-width: 86%;
+      padding: 12px 16px;
+      border-radius: 14px;
+      white-space: pre-wrap;
+      word-wrap: break-word;
+      font-size: calc(0.96rem * var(--font-scale));
+    }
+
+    .msg.bot {
+      align-self: flex-start;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-bottom-left-radius: 4px;
+    }
+
+    .msg.user {
+      align-self: flex-end;
+      background: var(--primary);
+      color: #fff;
+      border-bottom-right-radius: 4px;
+    }
+
+    .msg-actions {
+      margin-top: 8px;
+      display: flex;
+      gap: 8px;
+    }
+
+    .btn-speak {
+      background: var(--primary-light);
+      color: var(--primary-dark);
+      border: none;
+      border-radius: 6px;
+      padding: 4px 10px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .quick-prompts {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 10px 16px;
+      background: #fff;
+      border-top: 1px solid var(--border);
+    }
+
+    .chip {
+      background: var(--primary-light);
+      color: var(--primary-dark);
+      border: 1px solid #c7d9fb;
+      border-radius: 20px;
+      padding: 6px 12px;
+      font-size: calc(0.84rem * var(--font-scale));
+      cursor: pointer;
+      font-weight: 600;
+    }
+
+    .chip:hover { background: #d6e4fc; }
+
+    .chat-input-bar {
+      display: flex;
+      gap: 8px;
+      padding: 12px 16px;
+      background: #fff;
+      border-top: 1px solid var(--border);
+    }
+
+    .chat-input-bar input {
+      flex: 1;
+      padding: 12px 14px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: calc(0.96rem * var(--font-scale));
+      outline: none;
+    }
+
+    .chat-input-bar input:focus { border-color: var(--primary); }
+
+    .btn {
+      padding: 10px 16px;
+      border-radius: 10px;
+      border: none;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: calc(0.92rem * var(--font-scale));
+      transition: opacity 0.15s;
+    }
+
+    .btn:hover { opacity: 0.92; }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-accent { background: var(--accent); color: #fff; }
+    .btn-outline {
+      background: #fff;
+      color: var(--primary-dark);
+      border: 1px solid var(--primary);
+    }
+    .btn-danger { background: var(--danger); color: #fff; }
+
+    /* Procedure Cards */
+    .search-box {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .search-box input, .search-box select {
+      padding: 10px 14px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: calc(0.95rem * var(--font-scale));
+      background: #fff;
+    }
+
+    .search-box input { flex: 1; min-width: 220px; }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+      gap: 14px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .badge {
+      display: inline-block;
+      background: var(--primary-light);
+      color: var(--primary-dark);
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 99px;
+      align-self: flex-start;
+    }
+
+    .card h3 {
+      font-size: calc(1.04rem * var(--font-scale));
+      color: var(--primary-dark);
+    }
+
+    .card p {
+      font-size: calc(0.9rem * var(--font-scale));
+      color: var(--text);
+    }
+
+    .card strong { color: #111827; }
+
+    /* Form Box */
+    .form-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+      max-width: 760px;
+    }
+
+    .form-group { margin-bottom: 14px; }
+    .form-group label {
+      display: block;
+      font-weight: 700;
+      margin-bottom: 6px;
+      font-size: calc(0.92rem * var(--font-scale));
+    }
+
+    .form-group input, .form-group textarea, .form-group select {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: calc(0.94rem * var(--font-scale));
+    }
+
+    .status-pill {
+      display: inline-block;
+      font-size: 0.8rem;
+      padding: 4px 10px;
+      border-radius: 99px;
+      background: #e6f4ea;
+      color: #137333;
+      font-weight: 700;
+    }
+
+    .status-pill.warn {
+      background: #fce8e6;
+      color: #b3261e;
+    }
+
+    footer {
+      text-align: center;
+      padding: 14px;
+      color: var(--muted);
+      font-size: 0.84rem;
+      border-top: 1px solid var(--border);
+      background: #fff;
+      margin-top: 24px;
+    }
+
+    @media (max-width: 640px) {
+      .msg { max-width: 94%; }
+      .chat-card { height: 72vh; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="brand">
+      <div class="brand-icon">🏛️</div>
+      <div>
+        <h1>Trợ lý ảo Hành chính công - Xã Mỏ Cày</h1>
+        <p>Trung tâm Phục vụ hành chính công UBND xã Mỏ Cày, tỉnh Quảng Ngãi</p>
+      </div>
+    </div>
+    <div class="font-controls">
+      <button class="btn-ghost" onclick="changeFont(-0.1)" title="Giảm cỡ chữ">A-</button>
+      <button class="btn-ghost" onclick="changeFont(0)" title="Cỡ chữ mặc định">A</button>
+      <button class="btn-ghost" onclick="changeFont(0.1)" title="Tăng cỡ chữ">A+</button>
+    </div>
+  </div>
+</header>
+
+<main class="container">
+  <div class="notice-bar">
+    <strong>Lưu ý bảo mật:</strong> Người dân vui lòng <strong>không nhập số CCCD, mã OTP, mật khẩu hoặc thông tin tài khoản ngân hàng</strong> vào khung trò chuyện. Ứng dụng kết nối bảo mật qua máy chủ trung gian (Google Apps Script) để không lộ khóa AI.
+  </div>
+
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('chat', this)">💬 Hỏi đáp Trợ lý ảo</button>
+    <button class="tab-btn" onclick="switchTab('catalog', this)">📋 Tra cứu 15 Thủ tục</button>
+    <button class="tab-btn" onclick="switchTab('settings', this)">🔐 Cấu hình Bảo mật (Cán bộ)</button>
+  </div>
+
+  <!-- TAB 1: CHAT -->
+  <section id="tab-chat" class="panel active">
+    <div class="chat-card">
+      <div id="chatMessages" class="chat-messages">
+        <div class="msg bot">
+          Xin chào ông/bà! Tôi là Trợ lý ảo hướng dẫn thủ tục hành chính của UBND xã Mỏ Cày, tỉnh Quảng Ngãi. Ông/bà cần hỏi giấy tờ, cách nộp hay lệ phí của thủ tục nào? (Có thể gõ hoặc bấm nút <strong>🎤 Nói</strong> bên dưới).
+          <div class="msg-actions">
+            <button class="btn-speak" onclick="speakText(this.parentElement.parentElement.innerText)">🔊 Nghe đọc</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="quick-prompts">
+        <span class="chip" onclick="sendQuick('Đăng ký khai sinh cần giấy tờ gì?')">Khai sinh</span>
+        <span class="chip" onclick="sendQuick('Thủ tục chứng thực bản sao từ bản chính')">Chứng thực bản sao</span>
+        <span class="chip" onclick="sendQuick('Đăng ký thường trú nộp ở đâu?')">Đăng ký thường trú</span>
+        <span class="chip" onclick="sendQuick('Xác nhận thông tin cư trú mẫu CT07')">Mẫu CT07</span>
+        <span class="chip" onclick="sendQuick('Hưởng trợ cấp xã hội người cao tuổi')">Trợ cấp người cao tuổi</span>
+      </div>
+
+      <div class="chat-input-bar">
+        <button class="btn btn-outline" id="voiceBtn" onclick="startVoiceInput()" title="Nhập bằng giọng nói tiếng Việt">🎤 Nói</button>
+        <input id="userInput" type="text" maxlength="500" placeholder="Ví dụ: Làm giấy xác nhận độc thân cần mang theo gì?" onkeydown="if(event.key==='Enter') handleSend()" />
+        <button class="btn btn-primary" onclick="handleSend()">Gửi</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 2: CATALOG -->
+  <section id="tab-catalog" class="panel">
+    <div class="search-box">
+      <input id="searchInput" type="text" placeholder="Tìm tên thủ tục, hồ sơ, từ khóa (vd: khai sinh, cư trú, CT01)..." oninput="renderCatalog()" />
+      <select id="categoryFilter" onchange="renderCatalog()">
+        <option value="">Tất cả lĩnh vực</option>
+        <option value="Tư pháp - Hộ tịch">Tư pháp - Hộ tịch</option>
+        <option value="Tư pháp - Chứng thực">Tư pháp - Chứng thực</option>
+        <option value="Cư trú - Công an xã">Cư trú - Công an xã</option>
+        <option value="Bảo trợ xã hội">Bảo trợ xã hội</option>
+        <option value="Đất đai - Xây dựng">Đất đai - Xây dựng</option>
+      </select>
+    </div>
+    <div id="catalogGrid" class="grid"></div>
+  </section>
+
+  <!-- TAB 3: SETTINGS -->
+  <section id="tab-settings" class="panel">
+    <div class="form-box">
+      <h2 style="margin-bottom:8px; color:var(--primary-dark);">Cấu hình kết nối Google Apps Script (Bảo mật)</h2>
+      <p style="font-size:0.9rem; color:var(--muted); margin-bottom:14px;">
+        Không dán Gemini API Key trực tiếp vào mã HTML này. Hãy dán đường dẫn <strong>https://script.google.com/macros/s/AKfycbzl1KghjqGx_JdeF3EebvX22BYEUvWBG7OW14ANs4qK0QqtuvHfFH5cOdoFXUh7A-K7kw/exec</strong> của Google Apps Script (nơi đã lưu khóa trong <em>Script Properties</em>) để bảo vệ hệ thống. Nếu chưa dán URL, ứng dụng vẫn tự động tra cứu nội bộ chính xác trong 15 thủ tục có sẵn.
+      </p>
+
+      <div style="margin-bottom:14px;">
+        Trạng thái kết nối AI:
+        <span id="connStatus" class="status-pill warn">Đang dùng chế độ tra cứu nội bộ</span>
+      </div>
+
+      <div class="form-group">
+        <label for="webAppUrl">Đường dẫn Google Apps Script Web App (URL):</label>
+        <input id="webAppUrl" type="url" placeholder="https://script.google.com/macros/s/XXXXXXXX/exec" />
+      </div>
+
+      <div style="display:flex; gap:10px; flex-wrap:wrap;">
+        <button class="btn btn-primary" onclick="saveSettings()">Lưu cấu hình</button>
+        <button class="btn btn-outline" onclick="clearSettings()">Xóa URL</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  © Trung tâm Phục vụ hành chính công UBND xã Mỏ Cày, tỉnh Quảng Ngãi • Hỗ trợ công dân chuyển đổi số (Bình dân học vụ số)
+</footer>
+
+<script>
+  // Dữ liệu 15 thủ tục hành chính cấp xã phổ biến (đã bổ sung 5 thủ tục chuẩn Cổng DVCQG)
+  const TTHC_LIST = [
+    {
+      name: "Đăng ký khai sinh",
+      category: "Tư pháp - Hộ tịch",
+      docs: "Tờ khai đăng ký khai sinh; Giấy chứng sinh (bản chính); CCCD/CMND của người đi đăng ký; Giấy chứng nhận kết hôn của cha mẹ (nếu đã kết hôn).",
+      how: "Trực tuyến qua Cổng DVCQG / VNeID (liên thông 3 trong 1: Khai sinh – Thường trú – BHYT) hoặc trực tiếp tại Trung tâm Phục vụ hành chính công xã.",
+      time: "Trong ngày làm việc",
+      fee: "Miễn phí (đúng hạn)",
+      note: "Đăng ký trong vòng 60 ngày kể từ ngày trẻ sinh ra."
+    },
+    {
+      name: "Đăng ký khai tử",
+      category: "Tư pháp - Hộ tịch",
+      docs: "Tờ khai đăng ký khai tử; Giấy báo tử hoặc giấy tờ thay thế; CCCD của người đi khai tử.",
+      how: "Trực tuyến qua Cổng DVCQG hoặc trực tiếp tại Trung tâm Phục vụ hành chính công xã.",
+      time: "Trong ngày làm việc",
+      fee: "Miễn phí (đúng hạn)",
+      note: "Thực hiện trong vòng 15 ngày kể từ ngày có người chết."
+    },
+    {
+      name: "Đăng ký kết hôn",
+      category: "Tư pháp - Hộ tịch",
+      docs: "Tờ khai đăng ký kết hôn (cả hai bên ký); Bản chính Giấy xác nhận tình trạng hôn nhân (nếu cư trú nơi khác); CCCD của hai bên.",
+      how: "Nộp trực tuyến hoặc trực tiếp (hai bên phải có mặt khi ký Sổ đăng ký kết hôn tại xã).",
+      time: "Trong ngày (hoặc tối đa 05 ngày nếu cần xác minh)",
+      fee: "Miễn phí (công dân trong nước)",
+      note: "Nữ từ đủ 18 tuổi, nam từ đủ 20 tuổi."
+    },
+    {
+      name: "Cấp Giấy xác nhận tình trạng hôn nhân (Xác nhận độc thân)",
+      category: "Tư pháp - Hộ tịch",
+      docs: "Tờ khai theo mẫu; CCCD/CMND; Quyết định ly hôn hoặc Giấy chứng tử của vợ/chồng cũ (nếu đã từng kết hôn).",
+      how: "Trực tuyến trên Cổng DVCQG hoặc trực tiếp tại Trung tâm Phục vụ hành chính công xã.",
+      time: "03 ngày làm việc",
+      fee: "Theo quy định địa phương (thường 15.000đ hoặc miễn theo đối tượng)",
+      note: "Giấy có giá trị 06 tháng kể từ ngày cấp."
+    },
+    {
+      name: "Cấp bản sao trích lục hộ tịch",
+      category: "Tư pháp - Hộ tịch",
+      docs: "Tờ khai cấp bản sao trích lục hộ tịch; CCCD/CMND của người yêu cầu.",
+      how: "Trực tuyến trên Cổng DVCQG hoặc trực tiếp tại xã.",
+      time: "Trong ngày làm việc",
+      fee: "8.000đ/bản",
+      note: "Không phụ thuộc nơi cư trú nếu dữ liệu đã số hóa trên hệ thống."
+    },
+    {
+      name: "Chứng thực bản sao từ bản chính",
+      category: "Tư pháp - Chứng thực",
+      docs: "Bản chính giấy tờ, văn bản cần chứng thực (và bản photo nếu tự chuẩn bị).",
+      how: "Trực tiếp tại Trung tâm Phục vụ hành chính công xã.",
+      time: "Trong ngày làm việc",
+      fee: "2.000đ/trang (từ trang thứ 3 thu 1.000đ/trang, tối đa 200.000đ/bản)",
+      note: "Nên mang bản chính sạch sẽ, không rách nát hay tẩy xóa."
+    },
+    {
+      name: "Chứng thực chữ ký (giấy ủy quyền, sơ yếu lý lịch...)",
+      category: "Tư pháp - Chứng thực",
+      docs: "Bản chính CCCD/CMND; Giấy tờ, văn bản cần chứng thực chữ ký.",
+      how: "Trực tiếp tại Trung tâm Phục vụ hành chính công xã (ký trước mặt người tiếp nhận).",
+      time: "Trong ngày làm việc",
+      fee: "10.000đ/trường hợp",
+      note: "Không ký sẵn ở nhà trước khi mang lên xã."
+    },
+    {
+      name: "Chứng thực hợp đồng, giao dịch (động sản / quyền sử dụng đất theo thẩm quyền)",
+      category: "Tư pháp - Chứng thực",
+      docs: "Dự thảo hợp đồng/giao dịch; bản sao CCCD/CMND các bên (kèm bản chính đối chiếu); giấy tờ chứng minh quyền sở hữu tài sản.",
+      how: "Trực tiếp tại Trung tâm Phục vụ hành chính công xã (bắt buộc các bên có mặt ký).",
+      time: "Không quá 02 ngày làm việc",
+      fee: "50.000đ/hợp đồng (theo quy định phí chứng thực hiện hành)",
+      note: "Các bên cần chuẩn bị sẵn dự thảo hoặc nhờ hỗ trợ rà soát trước."
+    },
+    {
+      name: "Đăng ký thường trú",
+      category: "Cư trú - Công an xã",
+      docs: "Tờ khai thay đổi thông tin cư trú (Mẫu CT01); giấy tờ chứng minh chỗ ở hợp pháp (sổ đỏ, hợp đồng thuê nhà...).",
+      how: "Trực tuyến qua Cổng DVCQG / VNeID (toàn trình) hoặc trực tiếp tại Công an xã.",
+      time: "07 ngày làm việc",
+      fee: "15.000đ – 20.000đ (trực tuyến thường được miễn/giảm)",
+      note: "Ở nhờ nhà người thân cần ý kiến đồng ý của chủ hộ và chủ sở hữu qua Mẫu CT01 hoặc VNeID."
+    },
+    {
+      name: "Đăng ký tạm trú",
+      category: "Cư trú - Công an xã",
+      docs: "Tờ khai thay đổi thông tin cư trú (Mẫu CT01); giấy tờ chứng minh chỗ ở hợp pháp.",
+      how: "Trực tuyến trên Cổng DVCQG / VNeID hoặc trực tiếp tại Công an xã.",
+      time: "03 ngày làm việc",
+      fee: "15.000đ (trực tuyến thường được miễn/giảm)",
+      note: "Người từ đủ 14 tuổi nên thực hiện ngay trên ứng dụng VNeID mức độ 2."
+    },
+    {
+      name: "Xác nhận thông tin về cư trú (Mẫu CT07)",
+      category: "Cư trú - Công an xã",
+      docs: "Tờ khai thay đổi thông tin cư trú (Mẫu CT01) đề nghị xác nhận thông tin cư trú.",
+      how: "Trực tuyến qua Cổng DVC Bộ Công an / Cổng DVCQG hoặc trực tiếp tại Công an xã.",
+      time: "Trong ngày làm việc (tối đa 03 ngày nếu cần xác minh)",
+      fee: "Miễn phí",
+      note: "Giấy xác nhận có giá trị sử dụng trong 01 năm kể từ ngày cấp."
+    },
+    {
+      name: "Hưởng trợ cấp xã hội hàng tháng tại cộng đồng",
+      category: "Bảo trợ xã hội",
+      docs: "Tờ khai đề nghị trợ giúp xã hội; bản sao khai sinh/CCCD; giấy xác nhận khuyết tật (nếu thuộc diện khuyết tật).",
+      how: "Trực tiếp tại Trung tâm Phục vụ hành chính công xã hoặc qua Cổng DVCQG.",
+      time: "Khoảng 15 – 20 ngày làm việc",
+      fee: "Miễn phí",
+      note: "Áp dụng cho người cao tuổi từ đủ 80 tuổi không lương hưu, người khuyết tật nặng/đặc biệt nặng..."
+    },
+    {
+      name: "Hỗ trợ chi phí mai táng (đối tượng bảo trợ xã hội)",
+      category: "Bảo trợ xã hội",
+      docs: "Tờ khai đề nghị hỗ trợ chi phí mai táng; bản sao Giấy chứng tử.",
+      how: "Trực tiếp tại Trung tâm Phục vụ hành chính công xã.",
+      time: "Khoảng 05 – 07 ngày làm việc",
+      fee: "Miễn phí",
+      note: "Thân nhân hoặc người trực tiếp lo mai táng nộp hồ sơ."
+    },
+    {
+      name: "Xác nhận nguồn gốc, hiện trạng sử dụng đất",
+      category: "Đất đai - Xây dựng",
+      docs: "Đơn đề nghị xác nhận; bản sao CCCD; giấy tờ liên quan đến thửa đất (nếu có).",
+      how: "Trực tiếp tại Trung tâm Phục vụ hành chính công xã.",
+      time: "03 – 05 ngày làm việc",
+      fee: "Miễn phí",
+      note: "Cán bộ địa chính có thể cần kiểm tra thực địa trước khi xác nhận."
+    },
+    {
+      name: "Hòa giải tranh chấp đất đai tại cấp xã",
+      category: "Đất đai - Xây dựng",
+      docs: "Đơn yêu cầu hòa giải tranh chấp đất đai; bản sao CCCD; giấy tờ chứng minh quyền sử dụng đất (nếu có).",
+      how: "Trực tiếp tại UBND xã (Trung tâm Phục vụ hành chính công xã).",
+      time: "Không quá 45 ngày kể từ ngày nhận đơn",
+      fee: "Miễn phí",
+      note: "Hòa giải tại cấp xã là bước bắt buộc trước khi khởi kiện tranh chấp đất đai ra tòa án."
+    }
+  ];
+
+  // Hàm chống XSS
+  function sanitize(text) {
+    const div = document.createElement("div");
+    div.textContent = text;
+    return div.innerHTML;
+  }
+
+  // Phóng to / thu nhỏ cỡ chữ
+  let fontScale = 1;
+  function changeFont(delta) {
+    fontScale = delta === 0 ? 1 : Math.min(1.4, Math.max(0.85, +(fontScale + delta).toFixed(2)));
+    document.documentElement.style.setProperty("--font-scale", fontScale);
+  }
+
+  // Chuyển Tab
+  function switchTab(name, btn) {
+    document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+    document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+    document.getElementById("tab-" + name).classList.add("active");
+    btn.classList.add("active");
+  }
+
+  // Render danh mục TTHC
+  function renderCatalog() {
+    const q = (document.getElementById("searchInput").value || "").toLowerCase().trim();
+    const cat = document.getElementById("categoryFilter").value;
+    const grid = document.getElementById("catalogGrid");
+
+    const filtered = TTHC_LIST.filter(item => {
+      const matchCat = !cat || item.category === cat;
+      const text = (item.name + " " + item.category + " " + item.docs + " " + item.note).toLowerCase();
+      return matchCat && (!q || text.includes(q));
+    });
+
+    if (filtered.length === 0) {
+      grid.innerHTML = `<p style="color:var(--muted);">Không tìm thấy thủ tục phù hợp.</p>`;
+      return;
+    }
+
+    grid.innerHTML = filtered.map(item => `
+      <div class="card">
+        <span class="badge">${sanitize(item.category)}</span>
+        <h3>${sanitize(item.name)}</h3>
+        <p><strong>Hồ sơ:</strong> ${sanitize(item.docs)}</p>
+        <p><strong>Cách nộp:</strong> ${sanitize(item.how)}</p>
+        <p><strong>Thời hạn:</strong> ${sanitize(item.time)}</p>
+        <p><strong>Phí/Lệ phí:</strong> ${sanitize(item.fee)}</p>
+        <p style="color:var(--muted);"><strong>Lưu ý:</strong> ${sanitize(item.note)}</p>
+        <button class="btn btn-outline" style="margin-top:auto;" onclick="askAbout('${sanitize(item.name)}')">Hỏi Trợ lý ảo về thủ tục này</button>
+      </div>
+    `).join("");
+  }
+
+  function askAbout(name) {
+    switchTab("chat", document.querySelector(".tab-btn"));
+    sendQuick(`Hướng dẫn chi tiết thủ tục: ${name}`);
+  }
+
+  // Quản lý cài đặt bảo mật (Web App URL)
+  const STORAGE_KEY = "mocay_chatbot_webapp_url";
+  function loadSettings() {
+    const url = localStorage.getItem(STORAGE_KEY) || "";
+    document.getElementById("webAppUrl").value = url;
+    const pill = document.getElementById("connStatus");
+    if (url.startsWith("https://script.google.com/")) {
+      pill.textContent = "Đã kết nối bảo mật Google Apps Script";
+      pill.classList.remove("warn");
+    } else {
+      pill.textContent = "Đang dùng chế độ tra cứu nội bộ";
+      pill.classList.add("warn");
+    }
+  }
+
+  function saveSettings() {
+    const url = document.getElementById("webAppUrl").value.trim();
+    if (url && !url.startsWith("https://script.google.com/")) {
+      alert("Vui lòng nhập đúng đường dẫn HTTPS của Google Apps Script Web App!");
+      return;
+    }
+    localStorage.setItem(STORAGE_KEY, url);
+    loadSettings();
+    alert("Đã lưu cấu hình bảo mật!");
+  }
+
+  function clearSettings() {
+    localStorage.removeItem(STORAGE_KEY);
+    loadSettings();
+  }
+
+  // Chatbot logic
+  function appendMessage(text, role) {
+    const box = document.getElementById("chatMessages");
+    const div = document.createElement("div");
+    div.className = "msg " + role;
+    div.textContent = text;
+
+    if (role === "bot") {
+      const actions = document.createElement("div");
+      actions.className = "msg-actions";
+      const btn = document.createElement("button");
+      btn.className = "btn-speak";
+      btn.textContent = "🔊 Nghe đọc";
+      btn.onclick = () => speakText(text);
+      actions.appendChild(btn);
+      div.appendChild(actions);
+    }
+
+    box.appendChild(div);
+    box.scrollTop = box.scrollHeight;
+    return div;
+  }
+
+  function sendQuick(text) {
+    document.getElementById("userInput").value = text;
+    handleSend();
+  }
+
+  function localSearchAnswer(question) {
+    const q = question.toLowerCase();
+    const match = TTHC_LIST.find(item => {
+      const words = item.name.toLowerCase().split(/\s+/).filter(w => w.length > 2);
+      return q.includes(item.name.toLowerCase()) ||
+             (q.includes("ct07") && item.name.includes("CT07")) ||
+             (q.includes("độc thân") && item.name.includes("tình trạng hôn nhân")) ||
+             words.filter(w => q.includes(w)).length >= 2;
+    });
+
+    if (match) {
+      return `📋 THỦ TỤC: ${match.name.toUpperCase()} (${match.category})\n` +
+             `• Hồ sơ cần chuẩn bị: ${match.docs}\n` +
+             `• Cách nộp: ${match.how}\n` +
+             `• Thời hạn giải quyết: ${match.time}\n` +
+             `• Phí/Lệ phí: ${match.fee}\n` +
+             `• Lưu ý: ${match.note}`;
+    }
+
+    return "Tôi chưa tìm thấy thông tin chính xác cho câu hỏi này trong danh mục 15 thủ tục cơ bản. Ông/bà vui lòng nêu rõ tên thủ tục (ví dụ: khai sinh, chứng thực bản sao, đăng ký thường trú...) hoặc đến trực tiếp Trung tâm Phục vụ hành chính công UBND xã Mỏ Cày để được cán bộ hỗ trợ.";
+  }
+
+  async function handleSend() {
+    const input = document.getElementById("userInput");
+    const question = input.value.trim();
+    if (!question) return;
+
+    input.value = "";
+    appendMessage(question, "user");
+    const loadingDiv = appendMessage("Đang tra cứu thông tin...", "bot");
+
+    const webAppUrl = localStorage.getItem(STORAGE_KEY) || "";
+
+    if (webAppUrl && webAppUrl.startsWith("https://script.google.com/")) {
+      try {
+        const res = await fetch(webAppUrl, {
+          method: "POST",
+          body: JSON.stringify({ question })
+        });
+        const data = await res.json();
+        loadingDiv.remove();
+        appendMessage(data.answer || data.error || "Không nhận được phản hồi từ máy chủ AI.", "bot");
+        return;
+      } catch (err) {
+        loadingDiv.remove();
+        appendMessage("Không kết nối được máy chủ AI lúc này. Dưới đây là kết quả tra cứu nội bộ:\n\n" + localSearchAnswer(question), "bot");
+        return;
+      }
+    }
+
+    setTimeout(() => {
+      loadingDiv.remove();
+      appendMessage(localSearchAnswer(question), "bot");
+    }, 300);
+  }
+
+  // Giọng nói tiếng Việt (Web Speech API)
+  function startVoiceInput() {
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SpeechRecognition) {
+      alert("Trình duyệt này chưa hỗ trợ nhập bằng giọng nói. Vui lòng dùng Chrome hoặc Edge.");
+      return;
+    }
+    const recognition = new SpeechRecognition();
+    recognition.lang = "vi-VN";
+    const btn = document.getElementById("voiceBtn");
+    btn.textContent = "🔴 Đang nghe...";
+    recognition.onresult = (e) => {
+      document.getElementById("userInput").value = e.results[0][0].transcript;
+      btn.textContent = "🎤 Nói";
+      handleSend();
+    };
+    recognition.onerror = () => { btn.textContent = "🎤 Nói"; };
+    recognition.onend = () => { btn.textContent = "🎤 Nói"; };
+    recognition.start();
+  }
+
+  function speakText(text) {
+    if (!("speechSynthesis" in window)) return;
+    window.speechSynthesis.cancel();
+    const utter = new SpeechSynthesisUtterance(text.replace(/🔊 Nghe đọc/g, ""));
+    utter.lang = "vi-VN";
+    utter.rate = 0.95;
+    window.speechSynthesis.speak(utter);
+  }
+
+  // Khởi tạo
+  renderCatalog();
+  loadSettings();
+</script>
+</body>
+</html>
